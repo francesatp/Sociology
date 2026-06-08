@@ -1,10 +1,547 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sociological Research Activity</title>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#FF4500;
+    --bg:#f4f7fb;
+    --text:#1a1a1a;
+    --success:#1f7a1f;
+    --error:#b00020;
+}
+
+body{
+    font-family:"IBM Plex Sans", sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:30px;
+    border-radius:12px;
+}
+
+h1,h2{ color:#222; }
+
+.step{ display:none; }
+.active{ display:block; }
+
+.option{
+    display:block;
+    margin:10px 0;
+    padding:14px;
+    border:2px solid #ddd;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.option.correct{ background:#e7f6e7; border-color:var(--success); }
+.option.wrong{ background:#fde8ea; border-color:var(--error); }
+
+.option input:disabled{
+    cursor:not-allowed;
+}
+
+button{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:15px;
+    font-weight:600;
+}
+
+button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+.feedback{
+    display:none;
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+}
+
+.correctBox{ background:#e7f6e7; }
+.incorrectBox{ background:#fde8ea; }
+
+.nextBtn{
+    display:none;
+    background:#333;
+}
+</style>
+</head>
+
 <body>
 
-<h1>Hello Moodle</h1>
+<div class="container">
 
-<p>If you can read this, HTML is loading correctly.</p>
+<h1>Sociological Research Activity</h1>
+
+<!-- STEP 1 -->
+<div id="step1" class="step active">
+<p style="font-size:1.05rem; line-height:1.6; margin-bottom:25px;">
+Welcome to the Sociological Research Activity! In this interactive exercise, you will act as a sociologist investigating a social issue. As you progress through the activity, you will make decisions at each stage of the research process, including selecting credible sources, developing a hypothesis, choosing a research method, analyzing data, and forming evidence-based conclusions. Your choices will help you practice the same skills sociologists use when conducting research in the real world.
+</p>
+
+<h2>Step 1: Choose a research question.</h2>
+
+<label class="option">
+<input type="radio" name="topic" value="education">
+Is there a relationship between family income level and high school graduation rates?
+</label>
+
+<label class="option">
+<input type="radio" name="topic" value="culture">
+How do employees in individualist and collectivist cultures experience workplace stress?
+</label>
+
+<button onclick="selectTopic()">Continue</button>
+</div>
+
+<!-- STEP 2 -->
+<div id="step2" class="step">
+<h2>Step 2: Information Sources</h2>
+
+<p>Which of the following sources are generally considered credible? Select all that apply.</p>
+
+<label class="option" data-c="1"><input type="checkbox"> Academic journals</label>
+<label class="option" data-c="1"><input type="checkbox"> Government reports</label>
+<label class="option" data-c="1"><input type="checkbox"> Library resources</label>
+<label class="option"><input type="checkbox"> Social media opinions</label>
+<label class="option" data-c="1"><input type="checkbox"> Expert consultation</label>
+
+<button onclick="checkStep2()">Submit</button>
+<div id="step2Feedback" class="feedback"></div>
+<button id="next2" class="nextBtn" onclick="showStep(3)">Next</button>
+</div>
+
+<!-- STEP 3 -->
+<div id="step3" class="step">
+<h2>Step 3: Hypothesis/Objective</h2>
+<div id="hypothesisBox"></div>
+<div id="step3Feedback" class="feedback"></div>
+<button id="next3" class="nextBtn" onclick="showStep(4)">Next</button>
+</div>
+
+<!-- STEP 4 -->
+<div id="step4" class="step">
+<h2>Step 4: Research Design</h2>
+<div id="methodBox"></div>
+<div id="step4Feedback" class="feedback"></div>
+<button id="next4" class="nextBtn" onclick="showStep(5)">Next</button>
+</div>
+
+<!-- STEP 5 -->
+<div id="step5" class="step">
+<h2>Step 5: Data Collection</h2>
+<div id="dataBox"></div>
+<div id="step5Feedback" class="feedback"></div>
+<button id="next5" class="nextBtn" onclick="showStep(6)">Next</button>
+</div>
+
+<!-- STEP 6 -->
+<div id="step6" class="step">
+<h2>Step 6: Data Interpretation</h2>
+<div id="analysisBox"></div>
+<div id="step6Feedback" class="feedback"></div>
+<button id="next6" class="nextBtn" onclick="showStep(7)">Next</button>
+</div>
+
+<!-- STEP 7 -->
+<div id="step7" class="step">
+<h2>Step 7: Conclusion</h2>
+<div id="conclusionBox"></div>
+<div id="step7Feedback" class="feedback"></div>
+<button id="next7" class="nextBtn" onclick="showFinalScore()">Next</button>
+</div>
+
+<!-- STEP 8 -->
+<div id="step8" class="step">
+<h2>Activity Complete</h2>
+<p><strong>Thank you for completing this activity!</strong></p>
+<p id="scoreDisplay" style="font-size:1.1rem; font-weight:600;"></p>
+<button onclick="resetActivity()">Retake Activity</button>
+</div>
+
+<script>
+
+let topic="";
+let score = 0;
+let totalItems = 6;
+
+function showStep(n){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    document.getElementById("step"+n).classList.add('active');
+}
+
+function enableNext(n){
+    document.getElementById("next"+n).style.display="inline-block";
+}
+
+/* STEP 1 */
+function selectTopic(){
+    let t=document.querySelector('input[name="topic"]:checked');
+    if(!t){
+        alert("Select topic");
+        return;
+    }
+
+    topic=t.value;
+
+    document.querySelectorAll("#step1 input").forEach(i=>i.disabled=true);
+    document.querySelector("#step1 button").disabled=true;
+
+    buildAll();
+    showStep(2);
+}
+
+/* STEP 2 */
+function checkStep2(){
+    let labels=document.querySelectorAll("#step2 label");
+    let checked=document.querySelectorAll("#step2 input:checked");
+    let fb=document.getElementById("step2Feedback");
+
+    if(checked.length===0){
+        alert("Select at least one answer");
+        return;
+    }
+
+    let allCorrect=true;
+
+    labels.forEach(l=>{
+        let input=l.querySelector("input");
+        let isCorrect=l.getAttribute("data-c")==="1";
+        let isChecked=input.checked;
+
+        if(isCorrect){
+            l.classList.add("correct");
+        }
+
+        if(isChecked && !isCorrect){
+            l.classList.add("wrong");
+            allCorrect=false;
+        }
+
+        if(isCorrect && !isChecked){
+            allCorrect=false;
+        }
+
+        input.disabled=true;
+    });
+
+    document.querySelectorAll("#step2 button:not(.nextBtn)").forEach(b=>b.disabled=true);
+
+    if(allCorrect){
+    score++;
+    fb.className="feedback correctBox";
+    fb.innerHTML="<b>Correct.</b> Academic journals, government reports, library resources, and expert consultation are generally considered credible sources.";
+}else{
+        fb.className="feedback incorrectBox";
+        fb.innerHTML="<b>Incorrect.</b> Credible sources generally include academic journals, government reports, library resources, and expert consultation. Social media opinions are not usually reliable by themselves.";
+    }
+
+    fb.style.display="block";
+    enableNext(2);
+}
+
+/* STEP 3 */
+function buildStep3(){
+
+if(topic==="education"){
+document.getElementById("hypothesisBox").innerHTML=`
+<p>Which of the options is the best hypothesis?</p>
+
+<label class="option" data-c="1"><input type="radio" name="h">
+High-income students are more likely to graduate from high school than low-income students.</label>
+
+<label class="option"><input type="radio" name="h">Education is extremely important for every student’s future success in life.</label>
+<label class="option"><input type="radio" name="h">Schools should ensure that all students receive equal opportunities regardless of income level.</label>
+<label class="option"><input type="radio" name="h">If income inequality is reduced, all students will graduate at the same rate regardless of other factors.</label>
+<label class="option"><input type="radio" name="h">How does income level influence high school graduation rates among students?</label>
+
+<button onclick="grade('step3','h','A hypothesis must be testable and describe a relationship between variables. Option A is the only statement that clearly compares income level and graduation outcomes.','A hypothesis must be testable and describe a relationship between measurable variables.')">Submit</button>
+`;
+}else{
+document.getElementById("hypothesisBox").innerHTML=`
+<p>Which research objective best aligns with the research question?</p>
+
+<label class="option" data-c="1"><input type="radio" name="h">
+To explore how cultural orientation shapes workplace stress experiences</label>
+
+<label class="option"><input type="radio" name="h">To determine whether workplace stress is caused entirely by cultural orientation</label>
+<label class="option"><input type="radio" name="h">To calculate the exact difference in stress levels between cultural groups</label>
+<label class="option"><input type="radio" name="h">To prove that individualist cultures produce higher stress than collectivist cultures</label>
+<label class="option"><input type="radio" name="h">To identify the single most important cause of workplace stress</label>
+
+<button onclick="grade('step3','h','Rather than measuring stress levels numerically, the question seeks to understand how individuals describe and interpret the role of cultural values in their workplace experiences.','Rather than measuring stress levels numerically, the question seeks to understand how individuals describe and interpret the role of cultural values in their workplace experiences.')">Submit</button>
+`;
+}
+}
+
+/* STEP 4 */
+function buildStep4(){
+
+if(topic==="education"){
+document.getElementById("methodBox").innerHTML=`
+<p>Based on the research question, which of the following is the most appropriate?</p>
+
+<label class="option" data-c="1"><input type="radio" name="m">
+Survey students about income level and graduation status across multiple schools.</label>
+
+<label class="option"><input type="radio" name="m">Collect general opinions from teachers about student academic performance differences.</label>
+<label class="option"><input type="radio" name="m">Review published reports about income-related educational outcomes in schools.</label>
+<label class="option"><input type="radio" name="m">Observe students in classrooms without collecting structured data.</label>
+<label class="option"><input type="radio" name="m">Interview students about their personal academic experiences and challenges.</label>
+
+<button onclick="grade('step4','m','Surveys allow systematic comparison of variables across a large sample, making them suitable for testing relationships between income and graduation.','Surveys allow systematic comparison of variables across a large sample, making them suitable for testing relationships between income and graduation.')">Submit</button>
+`;
+}else{
+document.getElementById("methodBox").innerHTML=`
+<p>Based on the research question, which of the following is the most appropriate?</p>
+
+<label class="option" data-c="1"><input type="radio" name="m">
+Conduct interviews with employees about their experiences with workplace stress.</label>
+
+<label class="option"><input type="radio" name="m">Survey employees about cultural orientation and stress levels.</label>
+<label class="option"><input type="radio" name="m">Read social media comments about workplace culture.</label>
+<label class="option"><input type="radio" name="m">Observe workplaces without recording data.</label>
+<label class="option"><input type="radio" name="m">Interview managers about company culture beliefs.</label>
+
+<button onclick="grade('step4','m','Interviews are commonly used in qualitative research because they allow participants to describe their experiences in their own words. This approach helps researchers gain deeper insight into how employees perceive and experience workplace stress.','Interviews are commonly used in qualitative research because they allow participants to describe their experiences in their own words. This approach helps researchers gain deeper insight into how employees perceive and experience workplace stress..')">Submit</button>
+`;
+}
+}
+
+/* STEP 5 */
+function buildStep5(){
+
+if(topic==="education"){
+document.getElementById("dataBox").innerHTML=`
+<p>Based on the research question, which of the following practices is the most appropriate?</p>
+
+<label class="option" data-c="1"><input type="radio" name="d">
+Standardize procedures for all participants.</label>
+
+<label class="option"><input type="radio" name="d">Change methods per participant.</label>
+<label class="option"><input type="radio" name="d">Record only expected answers.</label>
+<label class="option"><input type="radio" name="d">Ignore outliers.</label>
+<label class="option"><input type="radio" name="d">Ask questions that encourage specific responses.</label>
+
+<button onclick="grade('step5','d','Standardized procedures ensure reliability and allow valid comparison between groups.','Standardized procedures ensure reliability and allow valid comparison between groups.')">Submit</button>
+`;
+}else{
+document.getElementById("dataBox").innerHTML=`
+<p>Based on the research question, which of the following practices is the most appropriate?</p>
+
+<label class="option" data-c="1"><input type="radio" name="d">
+Use open-ended interview questions.</label>
+
+<label class="option"><input type="radio" name="d">Change methods per participant.</label>
+<label class="option"><input type="radio" name="d">Record only responses that support expectations.</label>
+<label class="option"><input type="radio" name="d">Exclude collectivist group.</label>
+<label class="option"><input type="radio" name="d">Collect only yes/no answers.</label>
+
+<button onclick="grade('step5','d','Open-ended questions encourage participants to provide detailed responses and share their perspectives. Using the same interview guide for all participants also improves consistency across the study.','Open-ended questions encourage participants to provide detailed responses and share their perspectives. Using the same interview guide for all participants also improves consistency across the study.')">Submit</button>
+`;
+}
+}
+
+/* STEP 6 */
+function buildStep6(){
+
+if(topic==="education"){
+document.getElementById("analysisBox").innerHTML=`
+<p>A scatter plot shows that as income level increases, graduation rates also increase consistently. The points form an upward trend from left to right. What type of correlation is this?</p>
+
+<label class="option" data-c="1"><input type="radio" name="a">Positive correlation</label>
+<label class="option"><input type="radio" name="a">Negative correlation</label>
+<label class="option"><input type="radio" name="a">No correlation</label>
+<label class="option"><input type="radio" name="a">Random pattern</label>
+<label class="option"><input type="radio" name="a">Inverse relationship</label>
+
+<button onclick="grade('step6','a','A positive correlation occurs when both variables increase together. Here, higher income is associated with higher graduation rates.','A positive correlation occurs when both variables increase together. Here, higher income is associated with higher graduation rates.')">Submit</button>
+`;
+}else{
+document.getElementById("analysisBox").innerHTML=`
+<p>During the analysis of interview responses, the researcher identifies patterns suggesting that employees in individualist cultures often describe pressure to handle challenges independently, while employees in collectivist cultures more frequently describe seeking support from coworkers and colleagues. What does this suggest about the findings?</p>
+
+<label class="option" data-c="1"><input type="radio" name="a">A recurring theme has emerged across participant responses.</label>
+<label class="option"><input type="radio" name="a">There is a positive correlation between cultural orientation and workplace stress.</label>
+<label class="option"><input type="radio" name="a">The hypothesis has been proven.</label>
+<label class="option"><input type="radio" name="a">The sample is statistically significant.</label>
+<label class="option"><input type="radio" name="a">The data shows causation.</label>
+
+<button onclick="grade('step6','a','Qualitative researchers often look for recurring themes or patterns in participant responses. When multiple participants describe similar experiences, those ideas may represent important themes within the data.','Qualitative researchers often look for recurring themes or patterns in participant responses. When multiple participants describe similar experiences, those ideas may represent important themes within the data.')">Submit</button>
+`;
+}
+}
+
+/* STEP 7 */
+function buildStep7(){
+
+if(topic==="education"){
+document.getElementById("conclusionBox").innerHTML=`
+<p>Choose the most appropriate conclusion based on the data.</p>
+
+<label class="option" data-c="1"><input type="radio" name="c">
+There is a positive correlation between income level and high school graduation rates.</label>
+
+<label class="option"><input type="radio" name="c">Higher income causes students to graduate from high school successfully in all cases.</label>
+<label class="option"><input type="radio" name="c">Low-income students cannot graduate from high school regardless of effort or support.</label>
+<label class="option"><input type="radio" name="c">Graduation rates are determined entirely by family income level alone without exception.</label>
+<label class="option"><input type="radio" name="c">Income level is the only factor that explains differences in educational success across all students.</label>
+
+<button onclick="grade('step7','c','The data shows a relationship between income level and graduation rates, but sociological research distinguishes between correlation and causation. Only a conclusion that describes a relationship without assuming direct causation or absolute effects is appropriate.','The data shows a relationship between income level and graduation rates, but sociological research distinguishes between correlation and causation. Only a conclusion that describes a relationship without assuming direct causation or absolute effects is appropriate.')">Submit</button>
+`;
+}else{
+document.getElementById("conclusionBox").innerHTML=`
+<p>Choose the most appropriate conclusion based on the data.</p>
+
+<label class="option" data-c="1"><input type="radio" name="c">
+The researcher has identified a pattern in workplace stress experiences across cultural orientations.</label>
+
+<label class="option"><input type="radio" name="c">Employees in collectivist cultures experience less workplace stress than employees in individualist cultures.</label>
+<label class="option"><input type="radio" name="c">Cultural orientation directly causes differences in workplace stress for all employees.</label>
+<label class="option"><input type="radio" name="c">The findings prove that employees in individualist cultures should seek more support from coworkers.</label>
+<label class="option"><input type="radio" name="c">The data establishes a statistically significant relationship between cultural orientation and workplace stress.</label>
+
+<button onclick="grade('step7','c','Qualitative findings can suggest patterns and insights, but they should avoid broad claims that culture alone determines workplace stress. Conclusions should reflect the experiences reported by participants and acknowledge that multiple factors may influence stress.','Qualitative findings can suggest patterns and insights, but they should avoid broad claims that culture alone determines workplace stress. Conclusions should reflect the experiences reported by participants and acknowledge that multiple factors may influence stress.')">Submit</button>
+`;
+}
+}
+
+/* GRADER */
+function grade(step,name,correctMsg,wrongMsg){
+
+    let labels=document.querySelectorAll("#"+step+" label");
+    let selected=document.querySelector('input[name="'+name+'"]:checked');
+    let fb=document.getElementById(step+"Feedback");
+
+    if(!selected){
+        alert("Select answer");
+        return;
+    }
+
+    labels.forEach(l=>{
+        let input=l.querySelector("input");
+
+        if(l.getAttribute("data-c")==="1"){
+            l.classList.add("correct");
+        }
+
+        if(input.checked && l.getAttribute("data-c")!=="1"){
+            l.classList.add("wrong");
+        }
+
+        input.disabled=true;
+    });
+
+    document.querySelectorAll("#"+step+" button:not(.nextBtn)").forEach(b=>b.disabled=true);
+
+    if(selected.parentNode.getAttribute("data-c")==="1"){
+        score++;
+        fb.className="feedback correctBox";
+        fb.innerHTML="<b>Correct.</b><br>"+correctMsg;
+    }else{
+        fb.className="feedback incorrectBox";
+        fb.innerHTML="<b>Incorrect.</b><br>"+wrongMsg;
+    }
+
+    fb.style.display="block";
+
+    let n=parseInt(step.replace("step",""));
+    enableNext(n);
+}
+
+/* SHUFFLE OPTIONS */
+function shuffleOptions(containerId){
+
+    const container = document.getElementById(containerId);
+
+    const labels = [...container.querySelectorAll("label.option")];
+    const button = container.querySelector("button");
+
+    labels.sort(() => Math.random() - 0.5);
+
+    labels.forEach(label => {
+        container.insertBefore(label, button);
+    });
+
+}
+
+/* INIT */
+function buildAll(){
+
+    buildStep3();
+    buildStep4();
+    buildStep5();
+    buildStep6();
+    buildStep7();
+
+    shuffleOptions("step2");
+    shuffleOptions("hypothesisBox");
+    shuffleOptions("methodBox");
+    shuffleOptions("dataBox");
+    shuffleOptions("analysisBox");
+    shuffleOptions("conclusionBox");
+
+}
+function showFinalScore(){
+    document.getElementById("scoreDisplay").innerHTML = 
+        "Your score: " + score + " out of " + totalItems;
+    showStep(8);
+}
+function resetActivity(){
+    topic = "";
+score = 0;
+document.getElementById("scoreDisplay").innerHTML = "";
+    document.querySelectorAll("input").forEach(input=>{
+        input.checked = false;
+        input.disabled = false;
+    });
+
+    document.querySelectorAll("button").forEach(button=>{
+        button.disabled = false;
+    });
+
+    document.querySelectorAll(".option").forEach(option=>{
+        option.classList.remove("correct", "wrong");
+    });
+
+    document.querySelectorAll(".feedback").forEach(feedback=>{
+        feedback.style.display = "none";
+        feedback.innerHTML = "";
+        feedback.className = "feedback";
+    });
+
+    document.querySelectorAll(".nextBtn").forEach(button=>{
+        button.style.display = "none";
+    });
+
+    document.getElementById("hypothesisBox").innerHTML = "";
+    document.getElementById("methodBox").innerHTML = "";
+    document.getElementById("dataBox").innerHTML = "";
+    document.getElementById("analysisBox").innerHTML = "";
+    document.getElementById("conclusionBox").innerHTML = "";
+
+    showStep(1);
+}
+</script>
 
 </body>
 </html>
